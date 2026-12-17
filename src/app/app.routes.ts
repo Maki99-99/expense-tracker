@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
   {
@@ -14,9 +15,15 @@ export const routes: Routes = [
   },
   {
     path: '',
-    pathMatch: 'full',
+    component: Shell,
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+    ],
   },
 ];

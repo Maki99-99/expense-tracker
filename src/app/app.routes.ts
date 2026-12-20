@@ -38,6 +38,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
+      {
+        path: 'transactions',
+        loadComponent: () =>
+          import('./features/transactions/pages/transactions/transactions').then(
+            (m) => m.Transactions,
+          ),
+      },
     ],
   },
 ];

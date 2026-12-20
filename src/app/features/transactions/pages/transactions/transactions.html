@@ -1,0 +1,33 @@
+<h1>Dépenses</h1>
+
+<app-transaction-form
+  [categories]="categories()"
+  [transaction]="editing()"
+  (saved)="save($event)"
+  (cancelled)="editing.set(null)"
+/>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+<ul class="list">
+  @for (item of transactions(); track item.id) {
+    <li class="row">
+      <span class="date">{{ item.date | date: 'dd/MM/yyyy' }}</span>
+      <span class="details">
+        <strong>{{ categoryName(item.categoryId) }}</strong>
+        @if (item.note) {
+          <small>{{ item.note }}</small>
+        }
+      </span>
+      <span class="amount" [class.income]="item.type === 'income'">
+        {{ item.type === 'income' ? '+' : '-' }}{{ formatAmount(item.amount) }}
+      </span>
+      <button type="button" (click)="editing.set(item)">Modifier</button>
+      <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
+    </li>
+  } @empty {
+    <li class="empty">Aucune dépense pour le moment.</li>
+  }
+</ul>

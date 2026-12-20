@@ -1,0 +1,53 @@
+.transaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 1px solid #dfe4ee;
+  border-radius: 12px;
+  background: #fff;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c5cad6;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  .field-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.875rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  button {
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &.secondary {
+      background: #e5e7eb;
+      color: #1d2433;
+    }
+  }
+}

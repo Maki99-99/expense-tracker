@@ -1,0 +1,39 @@
+<form class="transaction-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>{{ transaction() ? "Modifier l'opération" : 'Nouvelle opération' }}</h2>
+
+  <label for="type">Type</label>
+  <select id="type" formControlName="type">
+    <option value="expense">Dépense</option>
+    <option value="income">Revenu</option>
+  </select>
+
+  <label for="amount">Montant (DT)</label>
+  <input id="amount" type="number" step="0.001" min="0" formControlName="amount" />
+  @if (form.controls.amount.touched && form.controls.amount.invalid) {
+    <p class="field-error">Veuillez saisir un montant supérieur à 0.</p>
+  }
+
+  <label for="categoryId">Catégorie</label>
+  <select id="categoryId" formControlName="categoryId">
+    <option value="">Sans catégorie</option>
+    @for (category of categories(); track category.id) {
+      <option [value]="category.id">{{ category.name }}</option>
+    }
+  </select>
+
+  <label for="date">Date</label>
+  <input id="date" type="date" formControlName="date" />
+  @if (form.controls.date.touched && form.controls.date.invalid) {
+    <p class="field-error">Veuillez choisir une date.</p>
+  }
+
+  <label for="note">Note</label>
+  <input id="note" type="text" formControlName="note" />
+
+  <div class="actions">
+    <button type="submit">{{ transaction() ? 'Enregistrer' : 'Ajouter' }}</button>
+    @if (transaction()) {
+      <button type="button" class="secondary" (click)="cancelled.emit()">Annuler</button>
+    }
+  </div>
+</form>

@@ -1,5 +1,5 @@
 // core/layout/navbar.ts
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { toFrenchAuthMessage } from '../auth/auth-errors';
@@ -14,24 +14,50 @@ interface NavLink {
   imports: [RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="navbar" aria-label="Navigation principale">
-      <a class="brand" routerLink="/dashboard">Suivi des dépenses</a>
+    <header class="navbar">
+      <div class="inner">
+        <a class="brand" routerLink="/dashboard">
+          <span class="logo" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+              />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </span>
+          <span class="brand-name">Suivi des dépenses</span>
+        </a>
 
-      <ul class="links">
-        @for (link of links; track link.path) {
-          <li>
-            <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
-          </li>
-        }
-      </ul>
+        <nav aria-label="Navigation principale">
+          <ul class="links">
+            @for (link of links; track link.path) {
+              <li>
+                <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+                  link.label
+                }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
 
-      <div class="account">
-        @if (user(); as currentUser) {
-          <span class="user-name">{{ currentUser.displayName ?? currentUser.email }}</span>
-        }
-        <button type="button" class="logout" (click)="logout()">Se déconnecter</button>
+        <div class="account">
+          @if (user()) {
+            <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+            <span class="user-name">{{ displayName() }}</span>
+          }
+          <button type="button" class="logout" (click)="logout()">Se déconnecter</button>
+        </div>
       </div>
-    </nav>
+    </header>
 
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
@@ -39,56 +65,114 @@ interface NavLink {
   `,
   styles: `
     .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+    }
+    .inner {
       display: flex;
       align-items: center;
       gap: 24px;
-      padding: 12px 24px;
-      background: #1e3a8a;
-      color: #fff;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 10px 20px;
     }
+    nav { flex: 1; }
+
     .brand {
-      font-weight: 700;
-      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
       text-decoration: none;
     }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
     .links {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       margin: 0;
       padding: 0;
       list-style: none;
-      flex: 1;
     }
     .links a {
       display: block;
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
       color: #dbe4ff;
+      font-size: 0.92rem;
       text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
     }
-    .links a:hover { background: rgba(255, 255, 255, 0.12); }
-    .links a.active { background: rgba(255, 255, 255, 0.22); color: #fff; }
-    .account { display: flex; align-items: center; gap: 12px; }
-    .user-name { font-size: 0.9rem; opacity: 0.9; }
+    .links a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .links a.active { background: #fff; color: #1e3a8a; font-weight: 600; }
+
+    .account { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .user-name {
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
     .logout {
-      padding: 6px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      border-radius: 6px;
+      padding: 7px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 8px;
       background: transparent;
       color: #fff;
+      font-size: 0.88rem;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .logout:hover { background: rgba(255, 255, 255, 0.15); }
+    .logout:hover { background: rgba(255, 255, 255, 0.16); }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
     .error {
       margin: 0;
-      padding: 8px 24px;
+      padding: 8px 20px;
       background: #fee2e2;
       color: #991b1b;
+      text-align: center;
     }
+
     @media (max-width: 720px) {
-      .navbar { flex-wrap: wrap; gap: 12px; }
-      .links { order: 3; flex-basis: 100%; flex-wrap: wrap; }
+      .inner { flex-wrap: wrap; gap: 10px 12px; }
+      .brand { flex: 1; }
+      nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+      .user-name { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .links a, .logout { transition: none; }
     }
   `,
 })
@@ -98,6 +182,11 @@ export class Navbar {
 
   protected readonly user = this.auth.user;
   protected readonly error = signal<string | null>(null);
+
+  protected readonly displayName = computed(
+    () => this.user()?.displayName || this.user()?.email || '',
+  );
+  protected readonly initial = computed(() => this.displayName().charAt(0).toUpperCase());
 
   protected readonly links: readonly NavLink[] = [
     { label: 'Tableau de bord', path: '/dashboard' },

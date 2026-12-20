@@ -44,6 +44,11 @@ describe('Navbar', () => {
     expect(element.querySelector('.user-name')?.textContent).toContain('Lotfi');
   });
 
+  it('shows the first letter of the name in the avatar', () => {
+    const { element } = setup();
+    expect(element.querySelector('.avatar')?.textContent?.trim()).toBe('L');
+  });
+
   it('calls logout when the button is clicked', async () => {
     const { fixture, element, logoutCalls } = setup();
     element.querySelector<HTMLButtonElement>('button.logout')!.click();

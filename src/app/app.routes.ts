@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, verifyEmailGuard } from './core/auth/auth.guards';
 import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
@@ -12,6 +12,20 @@ export const routes: Routes = [
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/register/register').then((m) => m.Register),
+  },
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/forgot-password/forgot-password').then(
+        (m) => m.ForgotPassword,
+      ),
+  },
+  {
+    path: 'verify-email',
+    canActivate: [verifyEmailGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/verify-email/verify-email').then((m) => m.VerifyEmail),
   },
   {
     path: '',

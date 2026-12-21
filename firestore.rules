@@ -7,21 +7,26 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Amount is an integer in millimes, date is a Firestore timestamp.
+    // Amount is an integer in millimes, dates are Firestore timestamps.
     function isValidTransaction(data) {
-      return data.keys().hasOnly(['amount', 'type', 'categoryId', 'date', 'note'])
+      return data.keys().hasOnly([
+          'amount', 'date', 'categoryId', 'description', 'tags', 'source', 'createdAt'
+        ])
         && data.amount is int && data.amount > 0
-        && data.type in ['expense', 'income']
-        && data.categoryId is string
         && data.date is timestamp
-        && data.note is string;
+        && data.categoryId is string
+        && data.description is string
+        && data.tags is list
+        && data.source in ['manual', 'csv', 'planned']
+        && data.createdAt is timestamp;
     }
 
     function isValidCategory(data) {
-      return data.keys().hasOnly(['name', 'color', 'icon'])
+      return data.keys().hasOnly(['name', 'color', 'icon', 'isDefault'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 40
         && data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$')
-        && data.icon is string && data.icon.size() > 0 && data.icon.size() <= 8;
+        && data.icon is string && data.icon.size() > 0 && data.icon.size() <= 8
+        && (!data.keys().hasAny(['isDefault']) || data.isDefault is bool);
     }
 
     // Profile doc (currently only categoriesInitialised; spec fields allowed for later).

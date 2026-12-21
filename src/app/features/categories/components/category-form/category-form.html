@@ -1,0 +1,26 @@
+<form class="category-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>{{ category() ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</h2>
+
+  <label for="name">Nom</label>
+  <input id="name" type="text" maxlength="40" formControlName="name" />
+  @if (form.controls.name.touched && form.controls.name.invalid) {
+    <p class="field-error">Veuillez saisir un nom (40 caractères maximum).</p>
+  }
+
+  <label for="icon">Icône</label>
+  <select id="icon" formControlName="icon">
+    @for (icon of icons; track icon) {
+      <option [value]="icon">{{ icon }}</option>
+    }
+  </select>
+
+  <label for="color">Couleur</label>
+  <input id="color" type="color" formControlName="color" />
+
+  <div class="actions">
+    <button type="submit">{{ category() ? 'Enregistrer' : 'Ajouter' }}</button>
+    @if (category()) {
+      <button type="button" class="secondary" (click)="cancelled.emit()">Annuler</button>
+    }
+  </div>
+</form>

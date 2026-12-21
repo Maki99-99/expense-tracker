@@ -31,13 +31,7 @@ describe('Navbar', () => {
     };
   }
 
-  it('shows the four main links', () => {
-    const { element } = setup();
-    const labels = Array.from(element.querySelectorAll('.links a')).map((a) =>
-      a.textContent?.trim()
-    );
-    expect(labels).toEqual(['Tableau de bord', 'Dépenses', 'Budgets', 'Rapports']);
-  });
+ 
 
   it('shows the user name', () => {
     const { element } = setup();
@@ -54,5 +48,13 @@ describe('Navbar', () => {
     element.querySelector<HTMLButtonElement>('button.logout')!.click();
     await fixture.whenStable();
     expect(logoutCalls()).toBe(1);
+  });
+
+  it('shows the main links', () => {
+    const { element } = setup();
+    const labels = Array.from(element.querySelectorAll('.links a')).map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(labels).toEqual(['Tableau de bord', 'Dépenses', 'Catégories', 'Budgets', 'Rapports']);
   });
 });

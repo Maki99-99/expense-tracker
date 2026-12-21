@@ -1,10 +1,40 @@
 // features/categories/services/category.service.ts
-// Read-only for now (list of the user's categories). Lotfi adds create/edit/delete in L4.
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getCountFromServer,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  QueryDocumentSnapshot,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FIRESTORE } from '../../../core/firebase/firebase';
-import { Category } from '../../../core/models/category.model';
+import { Category, CategoryInput } from '../../../core/models/category.model';
+import { DEFAULT_CATEGORIES } from '../default-categories';
+
+/** Firestore accepts at most 500 writes per batch. */
+const MAX_BATCH = 500;
+const FALLBACK_COLOR = '#64748b';
+const FALLBACK_ICON = '📦';
+
+function toCategory(snapshot: QueryDocumentSnapshot): Category {
+  const data = snapshot.data();
+  return {
+    id: snapshot.id,
+    name: data['name'] as string,
+    color: (data['color'] as string | undefined) ?? FALLBACK_COLOR,
+    icon: (data['icon'] as string | undefined) ?? FALLBACK_ICON,
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
@@ -26,11 +56,76 @@ export class CategoryService {
 
       const byName = query(collection(this.firestore, `users/${uid}/categories`), orderBy('name'));
       const unsubscribe = onSnapshot(byName, (snapshot) =>
-        this._categories.set(
-          snapshot.docs.map((d) => ({ id: d.id, name: d.data()['name'] as string })),
-        ),
+        this._categories.set(snapshot.docs.map(toCategory)),
       );
       onCleanup(unsubscribe);
     });
+  }
+
+  async add(input: CategoryInput): Promise<void> {
+    await addDoc(this.categoriesOf(this.requireUid()), input);
+  }
+
+  async update(id: string, input: CategoryInput): Promise<void> {
+    await updateDoc(doc(this.categoriesOf(this.requireUid()), id), { ...input });
+  }
+
+  /** How many transactions use this category (asked before deleting it). */
+  async countTransactions(id: string): Promise<number> {
+    const used = query(this.transactionsOf(this.requireUid()), where('categoryId', '==', id));
+    return (await getCountFromServer(used)).data().count;
+  }
+
+  /**
+   * Moves the category's transactions to `replacementId` ('' = no category), then deletes it.
+   * The category is deleted last: if something fails, it still exists and the user can retry.
+   */
+  async remove(id: string, replacementId = ''): Promise<void> {
+    const uid = this.requireUid();
+    const used = await getDocs(query(this.transactionsOf(uid), where('categoryId', '==', id)));
+
+    for (let start = 0; start < used.docs.length; start += MAX_BATCH) {
+      const batch = writeBatch(this.firestore);
+      for (const transaction of used.docs.slice(start, start + MAX_BATCH)) {
+        batch.update(transaction.ref, { categoryId: replacementId });
+      }
+      await batch.commit();
+    }
+    await deleteDoc(doc(this.categoriesOf(uid), id));
+  }
+
+  /**
+   * Creates the default categories the first time a user enters the app.
+   * Fixed ids avoid duplicates; the marker stops them from coming back after the user deletes them.
+   */
+  async ensureDefaults(): Promise<void> {
+    const uid = this.requireUid();
+    const userDoc = doc(this.firestore, `users/${uid}`);
+    if ((await getDoc(userDoc)).data()?.['categoriesInitialised'] === true) {
+      return;
+    }
+
+    const batch = writeBatch(this.firestore);
+    for (const { id, ...category } of DEFAULT_CATEGORIES) {
+      batch.set(doc(this.categoriesOf(uid), id), category);
+    }
+    batch.set(userDoc, { categoriesInitialised: true }, { merge: true });
+    await batch.commit();
+  }
+
+  private categoriesOf(uid: string) {
+    return collection(this.firestore, `users/${uid}/categories`);
+  }
+
+  private transactionsOf(uid: string) {
+    return collection(this.firestore, `users/${uid}/transactions`);
+  }
+
+  private requireUid(): string {
+    const uid = this.uid();
+    if (!uid) {
+      throw new Error('No signed-in user');
+    }
+    return uid;
   }
 }

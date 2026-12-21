@@ -17,13 +17,18 @@
       <span class="date">{{ item.date | date: 'dd/MM/yyyy' }}</span>
       <span class="details">
         <strong>{{ categoryName(item.categoryId) }}</strong>
-        @if (item.note) {
-          <small>{{ item.note }}</small>
+        @if (item.description) {
+          <small>{{ item.description }}</small>
+        }
+        @if (item.tags.length > 0) {
+          <span class="tags">
+            @for (tag of item.tags; track tag) {
+              <span class="tag">{{ tag }}</span>
+            }
+          </span>
         }
       </span>
-      <span class="amount" [class.income]="item.type === 'income'">
-        {{ item.type === 'income' ? '+' : '-' }}{{ formatAmount(item.amount) }}
-      </span>
+      <span class="amount">{{ formatAmount(item.amount) }}</span>
       <button type="button" (click)="editing.set(item)">Modifier</button>
       <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
     </li>

@@ -13,8 +13,8 @@ import { CategoryService } from '../../../categories/services/category.service';
 import { TransactionForm } from '../../components/transaction-form/transaction-form';
 import { TransactionService } from '../../services/transaction.service';
 
-const SAVE_ERROR = "L'opération n'a pas pu être enregistrée. Veuillez réessayer.";
-const DELETE_ERROR = "L'opération n'a pas pu être supprimée. Veuillez réessayer.";
+const SAVE_ERROR = "La dépense n'a pas pu être enregistrée. Veuillez réessayer.";
+const DELETE_ERROR = "La dépense n'a pas pu être supprimée. Veuillez réessayer.";
 
 @Component({
   selector: 'app-transactions',
@@ -39,7 +39,7 @@ export class Transactions {
   );
 
   protected categoryName(categoryId: string): string {
-    return this.categoryNames().get(categoryId) ?? 'Sans catégorie';
+    return this.categoryNames().get(categoryId) ?? 'Catégorie inconnue';
   }
 
   protected async save(input: TransactionInput): Promise<void> {
@@ -59,7 +59,7 @@ export class Transactions {
   }
 
   protected async remove(transaction: Transaction): Promise<void> {
-    if (!confirm('Supprimer cette opération ?')) {
+    if (!confirm('Supprimer cette dépense ?')) {
       return;
     }
 

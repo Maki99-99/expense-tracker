@@ -4,8 +4,14 @@ import { Category } from '../../../../core/models/category.model';
 import { CategoryService } from '../../services/category.service';
 import { Categories } from './categories';
 
-const food: Category = { id: 'c1', name: 'Alimentation', color: '#16a34a', icon: '🛒' };
-const other: Category = { id: 'c2', name: 'Autre', color: '#64748b', icon: '📦' };
+const food: Category = {
+  id: 'c1',
+  name: 'Alimentation',
+  color: '#16a34a',
+  icon: '🛒',
+  isDefault: false,
+};
+const other: Category = { id: 'c2', name: 'Autre', color: '#64748b', icon: '📦', isDefault: false };
 
 describe('Categories page', () => {
   const list = signal<readonly Category[]>([]);

@@ -2,9 +2,10 @@
 export interface Category {
   readonly id: string;
   readonly name: string;
-  readonly color: string; // '#RRGGBB'
-  readonly icon: string; // one emoji
+  readonly color: string;
+  readonly icon: string;
+  readonly isDefault: boolean;
 }
 
-/** What the form produces: a category that has no id yet. */
-export type CategoryInput = Omit<Category, 'id'>;
+/** What the category form produces. A category created by the user is never a default one. */
+export type CategoryInput = Omit<Category, 'id' | 'isDefault'>;

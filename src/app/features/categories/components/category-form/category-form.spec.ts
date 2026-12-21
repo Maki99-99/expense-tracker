@@ -46,7 +46,13 @@ describe('CategoryForm', () => {
   });
 
   it('fills the fields when editing a category', () => {
-    const { element } = setup({ id: 'c1', name: 'Santé', color: '#dc2626', icon: '💊' });
+    const { element } = setup({
+      id: 'c1',
+      name: 'Santé',
+      color: '#dc2626',
+      icon: '💊',
+      isDefault: false,
+    });
 
     expect(element.querySelector<HTMLInputElement>('#name')!.value).toBe('Santé');
     expect(element.querySelector<HTMLSelectElement>('#icon')!.value).toBe('💊');
@@ -55,7 +61,13 @@ describe('CategoryForm', () => {
   });
 
   it('emits cancelled when the user cancels an edit', () => {
-    const { fixture, element } = setup({ id: 'c1', name: 'Santé', color: '#dc2626', icon: '💊' });
+    const { fixture, element } = setup({
+      id: 'c1',
+      name: 'Santé',
+      color: '#dc2626',
+      icon: '💊',
+      isDefault: false,
+    });
     let cancelled = 0;
     fixture.componentInstance.cancelled.subscribe(() => cancelled++);
 

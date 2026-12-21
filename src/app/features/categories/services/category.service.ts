@@ -33,6 +33,7 @@ function toCategory(snapshot: QueryDocumentSnapshot): Category {
     name: data['name'] as string,
     color: (data['color'] as string | undefined) ?? FALLBACK_COLOR,
     icon: (data['icon'] as string | undefined) ?? FALLBACK_ICON,
+    isDefault: (data['isDefault'] as boolean | undefined) ?? false,
   };
 }
 
@@ -63,7 +64,7 @@ export class CategoryService {
   }
 
   async add(input: CategoryInput): Promise<void> {
-    await addDoc(this.categoriesOf(this.requireUid()), input);
+    await addDoc(this.categoriesOf(this.requireUid()), { ...input, isDefault: false });
   }
 
   async update(id: string, input: CategoryInput): Promise<void> {

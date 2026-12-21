@@ -15,7 +15,11 @@ import {
 } from 'firebase/firestore';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FIRESTORE } from '../../../core/firebase/firebase';
-import { Transaction, TransactionInput } from '../../../core/models/transaction.model';
+import {
+  Transaction,
+  TransactionInput,
+  TransactionSource,
+} from '../../../core/models/transaction.model';
 
 const MAX_LOADED = 50;
 
@@ -24,10 +28,12 @@ function toTransaction(snapshot: QueryDocumentSnapshot): Transaction {
   return {
     id: snapshot.id,
     amount: data['amount'] as number,
-    type: data['type'] as Transaction['type'],
-    categoryId: data['categoryId'] as string,
     date: (data['date'] as Timestamp).toDate(),
-    note: data['note'] as string,
+    categoryId: data['categoryId'] as string,
+    description: data['description'] as string,
+    tags: data['tags'] as string[],
+    source: data['source'] as TransactionSource,
+    createdAt: (data['createdAt'] as Timestamp).toDate(),
   };
 }
 
@@ -57,8 +63,8 @@ export class TransactionService {
     });
   }
 
-  async add(input: TransactionInput): Promise<void> {
-    await addDoc(this.collectionOf(this.requireUid()), input);
+  async add(input: TransactionInput, source: TransactionSource = 'manual'): Promise<void> {
+    await addDoc(this.collectionOf(this.requireUid()), { ...input, source, createdAt: new Date() });
   }
 
   async update(id: string, input: TransactionInput): Promise<void> {

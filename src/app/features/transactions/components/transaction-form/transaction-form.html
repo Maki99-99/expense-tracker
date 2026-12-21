@@ -1,11 +1,5 @@
 <form class="transaction-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <h2>{{ transaction() ? "Modifier l'opération" : 'Nouvelle opération' }}</h2>
-
-  <label for="type">Type</label>
-  <select id="type" formControlName="type">
-    <option value="expense">Dépense</option>
-    <option value="income">Revenu</option>
-  </select>
+  <h2>{{ transaction() ? 'Modifier la dépense' : 'Nouvelle dépense' }}</h2>
 
   <label for="amount">Montant (DT)</label>
   <input id="amount" type="number" step="0.001" min="0" formControlName="amount" />
@@ -15,11 +9,17 @@
 
   <label for="categoryId">Catégorie</label>
   <select id="categoryId" formControlName="categoryId">
-    <option value="">Sans catégorie</option>
+    <option value="">Choisir une catégorie</option>
     @for (category of categories(); track category.id) {
       <option [value]="category.id">{{ category.name }}</option>
     }
   </select>
+  @if (categories().length === 0) {
+    <p class="hint">Aucune catégorie pour le moment. Créez-en une d'abord.</p>
+  }
+  @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+    <p class="field-error">Veuillez choisir une catégorie.</p>
+  }
 
   <label for="date">Date</label>
   <input id="date" type="date" formControlName="date" />
@@ -27,8 +27,11 @@
     <p class="field-error">Veuillez choisir une date.</p>
   }
 
-  <label for="note">Note</label>
-  <input id="note" type="text" formControlName="note" />
+  <label for="description">Description</label>
+  <input id="description" type="text" formControlName="description" />
+
+  <label for="tags">Tags (séparés par des virgules)</label>
+  <input id="tags" type="text" formControlName="tags" />
 
   <div class="actions">
     <button type="submit">{{ transaction() ? 'Enregistrer' : 'Ajouter' }}</button>

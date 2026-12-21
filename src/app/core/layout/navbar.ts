@@ -191,6 +191,8 @@ export class Navbar {
   protected readonly links: readonly NavLink[] = [
     { label: 'Tableau de bord', path: '/dashboard' },
     { label: 'Dépenses', path: '/transactions' },
+        { label: 'Catégories', path: '/categories' },
+
     { label: 'Budgets', path: '/budgets' },
     { label: 'Rapports', path: '/reports' },
   ];

@@ -45,6 +45,12 @@ export const routes: Routes = [
             (m) => m.Transactions,
           ),
       },
+
+            {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/categories/pages/categories/categories').then((m) => m.Categories),
+      },
     ],
   },
 ];

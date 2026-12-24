@@ -12,6 +12,7 @@ import { formatMillimes } from '../../../../core/utils/money';
 import { CategoryService } from '../../../categories/services/category.service';
 import { TransactionForm } from '../../components/transaction-form/transaction-form';
 import { TransactionService } from '../../services/transaction.service';
+import { filterTransactions, sumAmounts } from '../../transaction-stats';
 
 const SAVE_ERROR = "La dépense n'a pas pu être enregistrée. Veuillez réessayer.";
 const DELETE_ERROR = "La dépense n'a pas pu être supprimée. Veuillez réessayer.";
@@ -34,9 +35,28 @@ export class Transactions {
   protected readonly errorMessage = signal('');
   protected readonly formatAmount = formatMillimes;
 
+  // Filtres
+  protected readonly month = signal('');
+  protected readonly categoryId = signal('');
+  protected readonly search = signal('');
+  protected readonly filtered = computed(() =>
+    filterTransactions(this.transactions(), {
+      month: this.month(),
+      categoryId: this.categoryId(),
+      search: this.search(),
+    }),
+  );
+  protected readonly total = computed(() => sumAmounts(this.filtered()));
+
   private readonly categoryNames = computed(
     () => new Map(this.categories().map((category) => [category.id, category.name])),
   );
+
+  protected resetFilters(): void {
+    this.month.set('');
+    this.categoryId.set('');
+    this.search.set('');
+  }
 
   protected categoryName(categoryId: string): string {
     return this.categoryNames().get(categoryId) ?? 'Catégorie inconnue';

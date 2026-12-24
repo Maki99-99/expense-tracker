@@ -1,0 +1,80 @@
+<h1>Budgets</h1>
+
+<label class="month">
+  Mois
+  <input #monthInput type="month" [value]="month()" (input)="setMonth(monthInput.value)" />
+</label>
+
+<form class="budget-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <h2>Définir un budget</h2>
+
+  <label for="categoryId">Catégorie</label>
+  <select id="categoryId" formControlName="categoryId">
+    <option value="">Choisir une catégorie</option>
+    @for (category of categories(); track category.id) {
+      <option [value]="category.id">{{ category.name }}</option>
+    }
+  </select>
+  @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+    <p class="field-error">Veuillez choisir une catégorie.</p>
+  }
+
+  <label for="limit">Limite mensuelle (DT)</label>
+  <input id="limit" type="number" step="0.001" min="0" formControlName="limit" />
+  @if (form.controls.limit.touched && form.controls.limit.invalid) {
+    <p class="field-error">Veuillez saisir un montant supérieur à 0.</p>
+  }
+
+  <p class="hint">Si un budget existe déjà pour cette catégorie ce mois-ci, il est remplacé.</p>
+  <button type="submit">Enregistrer</button>
+</form>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (rows().length > 0) {
+  <p class="summary">
+    Budget total : <strong>{{ formatAmount(summary().limit) }}</strong> · Dépensé :
+    <strong>{{ formatAmount(summary().spent) }}</strong> · Restant :
+    <strong>{{ formatAmount(summary().remaining) }}</strong>
+  </p>
+}
+
+<ul class="list">
+  @for (row of rows(); track row.budget.id) {
+    <li class="row">
+      <div class="head">
+        <strong>{{ row.icon }} {{ row.name }}</strong>
+        <span>{{ formatAmount(row.spent) }} / {{ formatAmount(row.budget.limit) }}</span>
+        <button type="button" (click)="edit(row)">Modifier</button>
+        <button type="button" class="danger" (click)="remove(row.budget.id)">Supprimer</button>
+      </div>
+
+      <div
+        class="gauge"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="row.percent"
+        [attr.aria-label]="'Budget ' + row.name"
+      >
+        <span
+          class="bar"
+          [class.warning]="row.level === 'warning'"
+          [class.exceeded]="row.level === 'exceeded'"
+          [style.width.%]="row.barWidth"
+        ></span>
+      </div>
+
+      <p class="percent">{{ row.percent }} %</p>
+      @if (row.level === 'warning') {
+        <p class="alert warning">Seuil de {{ threshold }} % atteint.</p>
+      } @else if (row.level === 'exceeded') {
+        <p class="alert exceeded">Budget dépassé de {{ formatAmount(-row.remaining) }}.</p>
+      }
+    </li>
+  } @empty {
+    <li class="empty">Aucun budget pour ce mois.</li>
+  }
+</ul>

@@ -11,8 +11,41 @@
   <p class="error" role="alert">{{ errorMessage() }}</p>
 }
 
+<div class="filters">
+  <label>
+    Mois
+    <input #monthInput type="month" [value]="month()" (input)="month.set(monthInput.value)" />
+  </label>
+  <label>
+    Catégorie
+    <select #categorySelect (change)="categoryId.set(categorySelect.value)">
+      <option value="" [selected]="!categoryId()">Toutes</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id" [selected]="category.id === categoryId()">
+          {{ category.name }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    Recherche
+    <input
+      #searchInput
+      type="search"
+      placeholder="Description ou tag"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+  </label>
+  <button type="button" (click)="resetFilters()">Effacer les filtres</button>
+</div>
+
+<p aria-live="polite">
+  {{ filtered().length }} dépense(s), total : <strong>{{ formatAmount(total()) }}</strong>
+</p>
+
 <ul class="list">
-  @for (item of transactions(); track item.id) {
+  @for (item of filtered(); track item.id) {
     <li class="row">
       <span class="date">{{ item.date | date: 'dd/MM/yyyy' }}</span>
       <span class="details">
@@ -33,6 +66,8 @@
       <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
     </li>
   } @empty {
-    <li class="empty">Aucune dépense pour le moment.</li>
+    <li class="empty">
+      {{ transactions().length ? 'Aucune dépense ne correspond aux filtres.' : 'Aucune dépense pour le moment.' }}
+    </li>
   }
 </ul>

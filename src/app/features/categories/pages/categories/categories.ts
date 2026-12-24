@@ -75,8 +75,9 @@ export class Categories {
 
   protected async confirmRemove(): Promise<void> {
     const category = this.deleting();
-    if (category) {
-      await this.remove(category, this.replacementId());
+    const replacementId = this.replacementId();
+    if (category && replacementId) {
+      await this.remove(category, replacementId);
     }
   }
 

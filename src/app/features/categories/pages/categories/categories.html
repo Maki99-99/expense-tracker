@@ -8,19 +8,28 @@
 
 @if (deleting(); as target) {
   <div class="replace" role="group" aria-label="Déplacer les opérations">
-    <p>
-      « {{ target.name }} » est utilisée par {{ usedBy() }} opération(s). Choisissez où les déplacer
-      avant de la supprimer.
-    </p>
-    <label for="replacement">Nouvelle catégorie</label>
-    <select id="replacement" #replacement (change)="replacementId.set(replacement.value)">
-      <option value="">Sans catégorie</option>
-      @for (category of replacements(); track category.id) {
-        <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
-      }
-    </select>
+    @if (replacements().length > 0) {
+      <p>
+        « {{ target.name }} » est utilisée par {{ usedBy() }} opération(s). Choisissez la catégorie
+        où les déplacer avant de la supprimer.
+      </p>
+      <label for="replacement">Nouvelle catégorie</label>
+      <select id="replacement" #replacement (change)="replacementId.set(replacement.value)">
+        <option value="">Choisir une catégorie</option>
+        @for (category of replacements(); track category.id) {
+          <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
+        }
+      </select>
+    } @else {
+      <p>
+        « {{ target.name }} » est utilisée par {{ usedBy() }} opération(s) et c'est votre seule
+        catégorie. Créez d'abord une autre catégorie pour y déplacer les opérations.
+      </p>
+    }
     <div class="actions">
-      <button type="button" class="danger" (click)="confirmRemove()">Déplacer et supprimer</button>
+      <button type="button" class="danger" [disabled]="!replacementId()" (click)="confirmRemove()">
+        Déplacer et supprimer
+      </button>
       <button type="button" (click)="deleting.set(null)">Annuler</button>
     </div>
   </div>

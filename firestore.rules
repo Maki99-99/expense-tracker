@@ -20,6 +20,13 @@ service cloud.firestore {
         && data.source in ['manual', 'csv', 'planned']
         && data.createdAt is timestamp;
     }
+    function isValidBudget(data, id) {
+      return data.keys().hasOnly(['month', 'categoryId', 'limit'])
+        && data.month is string && data.month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && data.categoryId is string && data.categoryId.size() > 0
+        && data.limit is int && data.limit > 0
+        && id == data.month + '_' + data.categoryId;
+    }
 
     function isValidCategory(data) {
       return data.keys().hasOnly(['name', 'color', 'icon', 'isDefault'])
@@ -28,6 +35,7 @@ service cloud.firestore {
         && data.icon is string && data.icon.size() > 0 && data.icon.size() <= 8
         && (!data.keys().hasAny(['isDefault']) || data.isDefault is bool);
     }
+
 
     // Profile doc (currently only categoriesInitialised; spec fields allowed for later).
     function isValidUser(data) {
@@ -60,10 +68,15 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isValidCategory(request.resource.data);
     }
 
+    match /users/{uid}/budgets/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidBudget(request.resource.data, id);
+    }
+
     // Future / other subcollections (budgets, planned, notifications...): owner only.
     // transactions and categories are excluded so the validation above cannot be bypassed.
     match /users/{uid}/{collection}/{document=**} {
-      allow read, write: if isOwner(uid) && !(collection in ['transactions', 'categories']);
+ allow read, write: if isOwner(uid) && !(collection in ['transactions', 'categories', 'budgets']);
     }
   }
 }

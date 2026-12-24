@@ -21,8 +21,6 @@ import {
   TransactionSource,
 } from '../../../core/models/transaction.model';
 
-const MAX_LOADED = 50;
-
 function toTransaction(snapshot: QueryDocumentSnapshot): Transaction {
   const data = snapshot.data();
   return {
@@ -55,7 +53,7 @@ export class TransactionService {
         return;
       }
 
-      const latest = query(this.collectionOf(uid), orderBy('date', 'desc'), limit(MAX_LOADED));
+      const latest = query(this.collectionOf(uid), orderBy('date', 'desc'));
       const unsubscribe = onSnapshot(latest, (snapshot) =>
         this._transactions.set(snapshot.docs.map(toTransaction)),
       );

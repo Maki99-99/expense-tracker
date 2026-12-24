@@ -52,6 +52,11 @@ h1 {
       border-color: #fca5a5;
       color: #b91c1c;
     }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 }
 

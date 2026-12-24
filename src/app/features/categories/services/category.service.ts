@@ -78,12 +78,17 @@ export class CategoryService {
   }
 
   /**
-   * Moves the category's transactions to `replacementId` ('' = no category), then deletes it.
+   * Deletes a category. If transactions still use it, they are first moved to `replacementId`,
+   * which must be another existing category: a transaction always keeps a category.
    * The category is deleted last: if something fails, it still exists and the user can retry.
    */
   async remove(id: string, replacementId = ''): Promise<void> {
     const uid = this.requireUid();
     const used = await getDocs(query(this.transactionsOf(uid), where('categoryId', '==', id)));
+
+    if (!used.empty && !(await this.isOtherExistingCategory(uid, id, replacementId))) {
+      throw new Error('A different, existing replacement category is required');
+    }
 
     for (let start = 0; start < used.docs.length; start += MAX_BATCH) {
       const batch = writeBatch(this.firestore);
@@ -112,6 +117,18 @@ export class CategoryService {
     }
     batch.set(userDoc, { categoriesInitialised: true }, { merge: true });
     await batch.commit();
+  }
+
+  private async isOtherExistingCategory(
+    uid: string,
+    id: string,
+    otherId: string,
+  ): Promise<boolean> {
+    return (
+      otherId !== '' &&
+      otherId !== id &&
+      (await getDoc(doc(this.categoriesOf(uid), otherId))).exists()
+    );
   }
 
   private categoriesOf(uid: string) {

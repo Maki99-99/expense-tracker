@@ -32,6 +32,10 @@ describe('Categories page', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
+    const button = (label: string) =>
+      Array.from(element.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === label,
+      ) as HTMLButtonElement;
     const fillName = (value: string) => {
       const input = element.querySelector<HTMLInputElement>('#name')!;
       input.value = value;
@@ -43,10 +47,7 @@ describe('Categories page', () => {
       fixture.detectChanges();
     };
     const click = async (label: string) => {
-      const button = Array.from(element.querySelectorAll('button')).find(
-        (b) => b.textContent?.trim() === label,
-      ) as HTMLButtonElement;
-      button.click();
+      button(label).click();
       await fixture.whenStable();
       fixture.detectChanges();
     };
@@ -54,9 +55,10 @@ describe('Categories page', () => {
       const select = element.querySelector<HTMLSelectElement>('#replacement')!;
       select.value = value;
       select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
     };
 
-    return { fixture, element, fillName, submit, click, chooseReplacement };
+    return { element, button, fillName, submit, click, chooseReplacement };
   }
 
   beforeEach(() => {
@@ -135,15 +137,27 @@ describe('Categories page', () => {
     expect(service.remove).toHaveBeenCalledWith('c1', 'c2');
   });
 
-  it('moves the transactions to "no category" by default', async () => {
+  it('does not delete a used category until a replacement is chosen', async () => {
     list.set([food, other]);
     service.countTransactions.mockResolvedValue(1);
-    const { click } = setup();
+    const { element, button, click } = setup();
 
     await click('Supprimer');
-    await click('Déplacer et supprimer');
 
-    expect(service.remove).toHaveBeenCalledWith('c1', '');
+    expect(button('Déplacer et supprimer').disabled).toBe(true);
+    expect(element.querySelector('#replacement')?.textContent).not.toContain('Sans catégorie');
+    expect(service.remove).not.toHaveBeenCalled();
+  });
+
+  it('asks to create another category first when the used one is the only category', async () => {
+    list.set([food]);
+    service.countTransactions.mockResolvedValue(2);
+    const { element, click } = setup();
+
+    await click('Supprimer');
+
+    expect(element.textContent).toContain("Créez d'abord une autre catégorie");
+    expect(element.querySelector('#replacement')).toBeNull();
   });
 
   it('shows an error when saving fails', async () => {
@@ -158,11 +172,14 @@ describe('Categories page', () => {
   });
 
   it('shows an error when deleting fails', async () => {
-    list.set([food]);
+    list.set([food, other]);
     service.countTransactions.mockResolvedValue(1);
-    const { element, click } = setup({ remove: () => Promise.reject(new Error('x')) });
+    const { element, click, chooseReplacement } = setup({
+      remove: () => Promise.reject(new Error('x')),
+    });
 
     await click('Supprimer');
+    chooseReplacement('c2');
     await click('Déplacer et supprimer');
 
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(

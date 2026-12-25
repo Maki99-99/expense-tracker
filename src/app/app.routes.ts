@@ -56,6 +56,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/budgets/pages/budgets/budgets').then((m) => m.Budgets),
       },
+            {
+        path: 'planned',
+        loadComponent: () =>
+          import('./features/planned/pages/planned-expenses/planned-expenses').then(
+            (m) => m.PlannedExpenses,
+          ),
+      },
     ],
   },
 ];

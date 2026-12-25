@@ -55,6 +55,13 @@ describe('Navbar', () => {
     const labels = Array.from(element.querySelectorAll('.links a')).map((a) =>
       a.textContent?.trim(),
     );
-    expect(labels).toEqual(['Tableau de bord', 'Dépenses', 'Catégories', 'Budgets', 'Rapports']);
+    expect(labels).toEqual([
+      'Tableau de bord',
+      'Dépenses',
+      'Catégories',
+      'Budgets',
+      'Prévues',
+      'Rapports',
+    ]);
   });
 });

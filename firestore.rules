@@ -28,6 +28,17 @@ service cloud.firestore {
         && id == data.month + '_' + data.categoryId;
     }
 
+        // Planned expense: amount in millimes, due date as a timestamp.
+    function isValidPlanned(data) {
+      return data.keys().hasOnly(['label', 'amount', 'dueDate', 'categoryId', 'recurrence', 'status'])
+        && data.label is string && data.label.size() > 0 && data.label.size() <= 80
+        && data.amount is int && data.amount > 0
+        && data.dueDate is timestamp
+        && data.categoryId is string && data.categoryId.size() > 0
+        && data.recurrence in ['none', 'monthly']
+        && data.status in ['planned', 'paid'];
+    }
+
     function isValidCategory(data) {
       return data.keys().hasOnly(['name', 'color', 'icon', 'isDefault'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 40
@@ -73,10 +84,15 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isValidBudget(request.resource.data, id);
     }
 
+    match /users/{uid}/planned/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidPlanned(request.resource.data);
+    }
+
     // Future / other subcollections (budgets, planned, notifications...): owner only.
     // transactions and categories are excluded so the validation above cannot be bypassed.
     match /users/{uid}/{collection}/{document=**} {
- allow read, write: if isOwner(uid) && !(collection in ['transactions', 'categories', 'budgets']);
+      allow read, write: if isOwner(uid) && !(collection in ['transactions', 'categories', 'budgets', 'planned']);
     }
   }
 }

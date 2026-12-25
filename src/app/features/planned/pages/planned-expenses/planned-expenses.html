@@ -1,0 +1,99 @@
+<h1>Dépenses prévues</h1>
+
+<form class="planned-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <h2>{{ editing() ? 'Modifier la dépense prévue' : 'Nouvelle dépense prévue' }}</h2>
+
+  <label for="label">Libellé</label>
+  <input id="label" type="text" formControlName="label" />
+  @if (form.controls.label.touched && form.controls.label.invalid) {
+    <p class="field-error">Veuillez saisir un libellé (80 caractères maximum).</p>
+  }
+
+  <label for="amount">Montant (DT)</label>
+  <input id="amount" type="number" step="0.001" min="0" formControlName="amount" />
+  @if (form.controls.amount.touched && form.controls.amount.invalid) {
+    <p class="field-error">Veuillez saisir un montant supérieur à 0.</p>
+  }
+
+  <label for="dueDate">Échéance</label>
+  <input id="dueDate" type="date" formControlName="dueDate" />
+  @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+    <p class="field-error">Veuillez choisir une date.</p>
+  }
+
+  <label for="categoryId">Catégorie</label>
+  <select id="categoryId" formControlName="categoryId">
+    <option value="">Choisir une catégorie</option>
+    @for (category of categories(); track category.id) {
+      <option [value]="category.id">{{ category.name }}</option>
+    }
+  </select>
+  @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+    <p class="field-error">Veuillez choisir une catégorie.</p>
+  }
+
+  <label for="recurrence">Répétition</label>
+  <select id="recurrence" formControlName="recurrence">
+    <option value="none">Ponctuelle</option>
+    <option value="monthly">Mensuelle</option>
+  </select>
+
+  <div class="actions">
+    <button type="submit">{{ editing() ? 'Enregistrer' : 'Ajouter' }}</button>
+    @if (editing()) {
+      <button type="button" class="secondary" (click)="cancelEdit()">Annuler</button>
+    }
+  </div>
+</form>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+<p class="forecast">
+  Reste à payer ce mois-ci : <strong>{{ formatAmount(forecast()) }}</strong>
+</p>
+
+<h2>À venir</h2>
+<ul class="list upcoming">
+  @for (item of upcoming(); track item.id) {
+    <li class="row">
+      <span class="date">{{ item.dueDate | date: 'dd/MM/yyyy' }}</span>
+      <span class="details">
+        <strong>{{ item.label }}</strong>
+        <small>{{ categoryName(item.categoryId) }}</small>
+      </span>
+      @if (item.recurrence === 'monthly') {
+        <span class="badge">Mensuelle</span>
+      }
+      @if (isOverdue(item.dueDate)) {
+        <span class="badge late">En retard</span>
+      }
+      <span class="amount">{{ formatAmount(item.amount) }}</span>
+      <button type="button" class="pay" [disabled]="paying() === item.id" (click)="pay(item)">
+        Marquer comme payée
+      </button>
+      <button type="button" (click)="edit(item)">Modifier</button>
+      <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
+    </li>
+  } @empty {
+    <li class="empty">Aucune dépense prévue.</li>
+  }
+</ul>
+
+@if (paid().length > 0) {
+  <h2>Dernières payées</h2>
+  <ul class="list paid">
+    @for (item of paid(); track item.id) {
+      <li class="row">
+        <span class="date">{{ item.dueDate | date: 'dd/MM/yyyy' }}</span>
+        <span class="details">
+          <strong>{{ item.label }}</strong>
+          <small>{{ categoryName(item.categoryId) }}</small>
+        </span>
+        <span class="amount">{{ formatAmount(item.amount) }}</span>
+        <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
+      </li>
+    }
+  </ul>
+}

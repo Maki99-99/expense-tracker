@@ -3,13 +3,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Category } from '../../../../core/models/category.model';
 import { Transaction, TransactionInput } from '../../../../core/models/transaction.model';
 import { toDinars, toMillimes } from '../../../../core/utils/money';
+import { toDateInputValue } from '../../../../core/utils/date';
 
-/** Date as expected by <input type="date"> (local time, not UTC). */
-function toDateInputValue(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 /** "food, rent,food" -> ['food', 'rent'] */
 function parseTags(text: string): string[] {

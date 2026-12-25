@@ -1,0 +1,153 @@
+h1 {
+  margin: 0 0 1rem;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.planned-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 1px solid #dfe4ee;
+  border-radius: 12px;
+  background: #fff;
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c5cad6;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  .field-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.875rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  button {
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &.secondary {
+      background: #e5e7eb;
+      color: #1d2433;
+    }
+  }
+}
+
+.error {
+  margin: 1rem 0 0;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.forecast {
+  margin: 1.5rem 0 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dfe4ee;
+  border-radius: 10px;
+  background: #fff;
+
+  .date {
+    color: #5b6475;
+    font-size: 0.9rem;
+  }
+
+  .details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .badge {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #e8f0fe;
+    color: #2563eb;
+    font-size: 0.75rem;
+
+    &.late {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  }
+
+  .amount {
+    font-weight: 600;
+  }
+
+  button {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid #c5cad6;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+
+    &.pay {
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    &.danger {
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+.paid .row {
+  opacity: 0.75;
+}
+
+.empty {
+  padding: 1rem;
+  color: #5b6475;
+  text-align: center;
+}

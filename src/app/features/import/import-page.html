@@ -1,0 +1,86 @@
+<h1>Importer des dépenses</h1>
+<p>Fichier CSV en UTF-8, avec une ligne de titres : date, montant, catégorie.</p>
+
+<label class="file">
+  Choisir un fichier CSV
+  <input #file type="file" accept=".csv,text/csv" [disabled]="importing()" (change)="open(file)" />
+</label>
+
+@if (message()) {
+  <p class="success" role="status">{{ message() }}</p>
+}
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (table(); as csv) {
+  <h2>Aperçu</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          @for (header of csv.headers; track $index) {
+            <th scope="col">{{ header }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of preview(); track $index) {
+          <tr>
+            @for (cell of row; track $index) {
+              <td>{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Correspondance des colonnes</h2>
+  <div class="mapping">
+    @for (field of fields; track field) {
+      <label>
+        {{ labels[field] }}
+        <select #column (change)="setColumn(field, column.value)">
+          <option value="-1" [selected]="mapping()[field] < 0">Aucune</option>
+          @for (header of csv.headers; track $index) {
+            <option [value]="$index" [selected]="mapping()[field] === $index">{{ header }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  @if (missing()) {
+    <p class="error" role="alert">Colonnes à choisir : {{ missing() }}.</p>
+  }
+
+  @if (result(); as report) {
+    <h2>Vérification</h2>
+    <p>{{ report.valid.length }} ligne(s) valide(s), {{ report.errors.length }} refusée(s).</p>
+
+    @if (report.errors.length > 0) {
+      <ul class="errors">
+        @for (error of report.errors; track error.line) {
+          <li>Ligne {{ error.line }} : {{ error.message }}</li>
+        }
+      </ul>
+    }
+
+    @if (report.valid.length > 0) {
+      <p>
+        Première ligne valide : {{ report.valid[0].date | date: 'dd/MM/yyyy' }},
+        {{ format(report.valid[0].amount) }}
+      </p>
+    }
+
+    <button
+      type="button"
+      class="import"
+      [disabled]="report.valid.length === 0 || importing()"
+      (click)="confirmImport()"
+    >
+      {{ importing() ? 'Import en cours…' : 'Importer ' + report.valid.length + ' dépense(s)' }}
+    </button>
+  }
+}

@@ -1,0 +1,52 @@
+.file,
+.mapping label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.mapping {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #dfe4ee;
+  text-align: left;
+}
+
+.success {
+  color: #166534;
+}
+
+.error,
+.errors {
+  color: #991b1b;
+}
+
+.import {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

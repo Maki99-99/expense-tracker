@@ -195,6 +195,7 @@ export class Navbar {
 
     { label: 'Budgets', path: '/budgets' },
     { label: 'Prévues', path: '/planned' },
+    { label: 'Importer', path: '/import' },
     { label: 'Rapports', path: '/reports' },
   ];
 

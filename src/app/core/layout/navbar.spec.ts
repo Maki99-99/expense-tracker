@@ -61,6 +61,7 @@ describe('Navbar', () => {
       'Catégories',
       'Budgets',
       'Prévues',
+       'Importer',
       'Rapports',
     ]);
   });

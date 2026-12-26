@@ -56,6 +56,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/budgets/pages/budgets/budgets').then((m) => m.Budgets),
       },
+
+
+      {
+        path: 'import',
+        loadComponent: () => import('./features/import/import-page').then((m) => m.ImportPage),
+      },
+
+
             {
         path: 'planned',
         loadComponent: () =>

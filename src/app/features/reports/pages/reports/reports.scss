@@ -1,0 +1,145 @@
+h1 {
+  margin: 0 0 1rem;
+}
+
+h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  input {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c5cad6;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+
+  button {
+    padding: 0.6rem 1.1rem;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &.secondary {
+      border: 1px solid #c5cad6;
+      background: #fff;
+      color: #1f2937;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.error {
+  margin-top: 1rem;
+  color: #b91c1c;
+}
+
+.empty {
+  color: #5b6475;
+}
+
+.print-only {
+  display: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem;
+  border: 1px solid #dfe4ee;
+  border-radius: 12px;
+  background: #fff;
+
+  span,
+  small {
+    color: #5b6475;
+  }
+
+  strong {
+    font-size: 1.4rem;
+
+    &.up {
+      color: #b91c1c;
+    }
+
+    &.down {
+      color: #15803d;
+    }
+  }
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid #dfe4ee;
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 5px;
+  background: #eef1f7;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  print-color-adjust: exact;
+}
+
+@media print {
+  .toolbar {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+    margin: 0 0 1rem;
+  }
+}

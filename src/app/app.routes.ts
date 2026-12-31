@@ -70,6 +70,12 @@ export const routes: Routes = [
           import('./features/planned/pages/planned-expenses/planned-expenses').then(
             (m) => m.PlannedExpenses,
           ),
+          
+      },
+            {
+        path: 'reports',
+        loadComponent: () =>
+          import('./features/reports/pages/reports/reports').then((m) => m.Reports),
       },
     ],
   },

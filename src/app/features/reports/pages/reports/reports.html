@@ -1,0 +1,72 @@
+<h1>Rapports</h1>
+
+<div class="toolbar">
+  <label>
+    Du
+    <input #startInput type="date" [value]="start()" (input)="setStart(startInput.value)" />
+  </label>
+  <label>
+    Au
+    <input #endInput type="date" [value]="end()" (input)="setEnd(endInput.value)" />
+  </label>
+  <div class="actions">
+    <button type="button" (click)="exportCsv()" [disabled]="!isValid() || summary().count === 0">
+      Exporter en CSV
+    </button>
+    <button type="button" class="secondary" (click)="print()" [disabled]="!isValid()">
+      Imprimer
+    </button>
+  </div>
+</div>
+
+@if (!isValid()) {
+  <p class="error" role="alert">
+    Veuillez choisir une période valide : la date de début doit précéder la date de fin.
+  </p>
+} @else {
+  <p class="print-only">Période : du {{ start() }} au {{ end() }}</p>
+
+  <section class="cards">
+    <div class="card">
+      <span>Total des dépenses</span>
+      <strong>{{ formatAmount(summary().total) }}</strong>
+      <small>{{ summary().count }} transaction(s)</small>
+    </div>
+    <div class="card">
+      <span>Moyenne par jour</span>
+      <strong>{{ formatAmount(summary().dailyAverage) }}</strong>
+    </div>
+    <div class="card">
+      <span>Période précédente</span>
+      <strong [class.up]="comparison().difference > 0" [class.down]="comparison().difference < 0">
+        {{ comparison().difference > 0 ? '+' : '' }}{{ formatAmount(comparison().difference) }}
+      </strong>
+      <small>
+        @if (comparison().percent === null) {
+          Aucune dépense à comparer
+        } @else {
+          {{ comparison().percent! > 0 ? '+' : '' }}{{ comparison().percent }} %
+        }
+      </small>
+    </div>
+  </section>
+
+  <h2>Répartition par catégorie</h2>
+  @if (rows().length === 0) {
+    <p class="empty">Aucune dépense sur cette période.</p>
+  } @else {
+    <ul class="categories">
+      @for (row of rows(); track row.categoryId) {
+        <li>
+          <div class="line">
+            <span>{{ row.icon }} {{ row.name }}</span>
+            <span>{{ formatAmount(row.total) }} · {{ row.percent }} %</span>
+          </div>
+          <div class="bar">
+            <div class="fill" [style.width.%]="row.percent" [style.background]="row.color"></div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

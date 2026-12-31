@@ -16,7 +16,7 @@ const housing: Category = {
 };
 
 const now = new Date();
-const thisMonth = new Date(now.getFullYear(), now.getMonth(), 28);
+const thisMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 const longAgo = new Date(2020, 0, 10);
 
 const rent: Planned = {
